@@ -393,11 +393,13 @@
 		const root = rootEl;
 		if (!root) return;
 
-		const updateSize = () => {
-			const r = root.getBoundingClientRect();
-			if (r.width <= 0 || r.height <= 0) return;
-			const cw = Math.round(Math.max(150, Math.min(cardWidth, r.width * 0.42, r.height * 0.46)));
-			size = { w: r.width, h: r.height, cw };
+		const updateSize = (entries?: ResizeObserverEntry[]) => {
+			const entry = entries?.[0];
+			const w = entry ? entry.contentRect.width : root.clientWidth;
+			const h = entry ? entry.contentRect.height : root.clientHeight;
+			if (w <= 0 || h <= 0) return;
+			const cw = Math.round(Math.max(150, Math.min(cardWidth, w * 0.42, h * 0.46)));
+			size = { w, h, cw };
 		};
 
 		updateSize();

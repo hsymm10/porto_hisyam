@@ -165,18 +165,19 @@
 		};
 		motionQuery.addEventListener('change', handleMotionChange);
 
-		// Accurately track header height via ResizeObserver
+		// Accurately track header height via ResizeObserver without layout thrashing
 		let headerObserver: ResizeObserver | null = null;
+		let lastNavH = 0;
 		const headerEl = document.querySelector('header');
 		if (headerEl) {
 			headerObserver = new ResizeObserver((entries) => {
 				for (const entry of entries) {
-					const h = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
-					if (h > 0) {
-						document.documentElement.style.setProperty('--nav-h', `${Math.round(h)}px`);
+					const h = Math.round(entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height);
+					if (h > 0 && h !== lastNavH) {
+						lastNavH = h;
+						document.documentElement.style.setProperty('--nav-h', `${h}px`);
 					}
 				}
-				ScrollTrigger.refresh();
 			});
 			headerObserver.observe(headerEl);
 		}

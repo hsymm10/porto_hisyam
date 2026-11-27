@@ -2,7 +2,7 @@
 	import 'lenis/dist/lenis.css';
 	import './layout.css';
 	import Lenis from 'lenis';
-	import logoHisyam from '#lib/assets/logo_hisyam.png';
+	import logoHisyam from '#lib/assets/logo_hisyam.webp';
 	import { gsap, registerGsap, ScrollTrigger } from '#lib/gsap.js';
 	import { setLenisInstance } from '#lib/lenis.js';
 	import { currentLang } from '#lib/i18n.js';
@@ -29,7 +29,7 @@
 		registerGsap();
 
 		const lenis = new Lenis({
-			autoRaf: false,
+			autoRaf: true,
 			lerp: 0.1,
 			smoothWheel: true,
 			anchors: {
@@ -42,12 +42,43 @@
 		if (typeof window !== 'undefined') (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
 		lenis.on('scroll', ScrollTrigger.update);
 
-		const onTick = (time: number) => {
-			lenis.raf(time * 1000);
+		// Keyboard navigation support for smooth Lenis scrolling
+		const onKeyDown = (e: KeyboardEvent) => {
+			const target = e.target as HTMLElement | null;
+			if (
+				target &&
+				(target.tagName === 'INPUT' ||
+					target.tagName === 'TEXTAREA' ||
+					target.tagName === 'SELECT' ||
+					target.isContentEditable)
+			) {
+				return;
+			}
+
+			if (e.key === 'ArrowDown') {
+				e.preventDefault();
+				lenis.scrollTo(lenis.scroll + 80, { duration: 0.2 });
+			} else if (e.key === 'ArrowUp') {
+				e.preventDefault();
+				lenis.scrollTo(lenis.scroll - 80, { duration: 0.2 });
+			} else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
+				e.preventDefault();
+				lenis.scrollTo(lenis.scroll + window.innerHeight * 0.8, { duration: 0.4 });
+			} else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
+				e.preventDefault();
+				lenis.scrollTo(lenis.scroll - window.innerHeight * 0.8, { duration: 0.4 });
+			} else if (e.key === 'Home') {
+				e.preventDefault();
+				lenis.scrollTo(0, { duration: 0.6 });
+			} else if (e.key === 'End') {
+				e.preventDefault();
+				lenis.scrollTo(document.documentElement.scrollHeight, { duration: 0.6 });
+			}
 		};
 
-		gsap.ticker.add(onTick);
-		gsap.ticker.lagSmoothing(0);
+		window.addEventListener('keydown', onKeyDown);
+
+		gsap.ticker.lagSmoothing(500, 33);
 
 		let isDisposed = false;
 		document.fonts?.ready.then(() => {
@@ -56,7 +87,7 @@
 
 		return () => {
 			isDisposed = true;
-			gsap.ticker.remove(onTick);
+			window.removeEventListener('keydown', onKeyDown);
 			lenis.off('scroll', ScrollTrigger.update);
 			setLenisInstance(null);
 			lenis.destroy();
@@ -72,6 +103,7 @@
 
 <svelte:head>
 	<link rel="icon" type="image/png" href="{logoHisyam}?v=3" />
+	<link rel="icon" type="image/webp" href="{logoHisyam}?v=4" />
 	<link rel="shortcut icon" href="/favicon.ico?v=3" />
 	<link rel="apple-touch-icon" href="/favicon.png?v=3" />
 

@@ -310,6 +310,9 @@ if (foilStrength > 0.0) {
 			image.onload = () => resolve(image);
 			image.onerror = () => resolve(null);
 			image.src = url;
+			if (image.complete && image.naturalWidth > 0) {
+				resolve(image);
+			}
 		});
 		cache.set(url, promise);
 		return promise;
@@ -922,7 +925,7 @@ if (foilStrength > 0.0) {
 
 		let energy = body.velocity.lengthSq() + body.angular.lengthSq() * 0.3;
 		for (let i = 1; i < JOINTS; i++) energy += velocities[i].lengthSq() * 0.05;
-		sim.calm = energy < 2e-4 ? sim.calm + dt : 0;
+		sim.calm = energy < 1e-3 ? sim.calm + dt : 0;
 	};
 
 	let containerEl: HTMLDivElement | undefined = $state();
@@ -1259,13 +1262,20 @@ if (foilStrength > 0.0) {
 				};
 			};
 
+			let lastActive2D = performance.now();
+
 			const tick2D = (now: number) => {
 				raf = 0;
 				if (!alive) return;
 				const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
 				last = now;
 				elapsed += dt;
+
+				const idleTime = (now - lastActive2D) / 1000;
+				const breezeFactor = idleTime < 1.2 ? 1 : Math.max(0, 1 - (idleTime - 1.2) / 0.8);
 				const current = getPhysics2D();
+				current.breeze *= breezeFactor;
+
 				stepSimulation(sim, dt, current, elapsed);
 				if (
 					!Number.isFinite(
@@ -1276,11 +1286,17 @@ if (foilStrength > 0.0) {
 					placeHanging(sim, layout, false);
 				}
 				render2D();
-				const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0;
+
+				if (idleTime > 2.0 && !sim.grab && !hovering) {
+					sim.calm = Math.max(sim.calm, 2.0);
+				}
+
+				const resting = sim.calm > 1.5 && !sim.grab;
 				if (visible && !resting) raf = requestAnimationFrame(tick2D);
 			};
 
 			const start2D = () => {
+				lastActive2D = performance.now();
 				if (raf || !visible || !alive) return;
 				sim.calm = 0;
 				last = performance.now();
@@ -1388,8 +1404,11 @@ if (foilStrength > 0.0) {
 			canvas.addEventListener('touchstart', onTouchStart2D, { passive: false });
 
 			const resize2D = () => {
-				view.width = Math.max(1, container.clientWidth);
-				view.height = Math.max(1, container.clientHeight);
+				const w = Math.max(1, container.clientWidth);
+				const h = Math.max(1, container.clientHeight);
+				if (w === view.width && h === view.height) return;
+				view.width = w;
+				view.height = h;
 				const dpr = Math.min(window.devicePixelRatio || 1, 2);
 				canvas.width = Math.round(view.width * dpr);
 				canvas.height = Math.round(view.height * dpr);
@@ -1577,7 +1596,7 @@ if (foilStrength > 0.0) {
 			paintFace(backCanvas, images.back || images.front, color, s.imageFit);
 			frontTexture.needsUpdate = true;
 			backTexture.needsUpdate = true;
-			start();
+			renderScene();
 		};
 
 		const repaintStrap = () => {
@@ -1590,7 +1609,7 @@ if (foilStrength > 0.0) {
 			weave.repeat.set(2, 2 * tileRatio);
 			strapTexture.dispose();
 			strapTexture.needsUpdate = true;
-			start();
+			renderScene();
 		};
 
 		const frameView = () => {
@@ -1838,13 +1857,20 @@ if (foilStrength > 0.0) {
 			};
 		};
 
+		let lastActive3D = performance.now();
+
 		const tick = (now: number) => {
 			raf = 0;
 			if (!alive) return;
 			const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
 			last = now;
 			elapsed += dt;
+
+			const idleTime = (now - lastActive3D) / 1000;
+			const breezeFactor = idleTime < 1.2 ? 1 : Math.max(0, 1 - (idleTime - 1.2) / 0.8);
 			const current = getPhysics();
+			current.breeze *= breezeFactor;
+
 			stepSimulation(sim, dt, current, elapsed);
 			const body = sim.body;
 			if (
@@ -1854,11 +1880,17 @@ if (foilStrength > 0.0) {
 				placeHanging(sim, layout, false);
 			}
 			renderScene();
-			const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0;
+
+			if (idleTime > 2.0 && !sim.grab && !hovering) {
+				sim.calm = Math.max(sim.calm, 2.0);
+			}
+
+			const resting = sim.calm > 1.5 && !sim.grab;
 			if (visible && !resting) raf = requestAnimationFrame(tick);
 		};
 
 		const start = () => {
+			lastActive3D = performance.now();
 			if (raf || !visible || !alive) return;
 			sim.calm = 0;
 			last = performance.now();
@@ -1936,8 +1968,10 @@ if (foilStrength > 0.0) {
 				return;
 			}
 			if (event.pointerType === 'touch') return;
+			const wasHovering = hovering;
 			hovering = !!pickCard();
 			setCursor(hovering ? 'grab' : '');
+			if (hovering && !wasHovering) start();
 		};
 
 		const onPointerUp = (event: PointerEvent) => {
@@ -1965,8 +1999,11 @@ if (foilStrength > 0.0) {
 		canvas.addEventListener('touchstart', onTouchStart, { passive: false });
 
 		const resize = () => {
-			view.width = Math.max(1, container.clientWidth);
-			view.height = Math.max(1, container.clientHeight);
+			const w = Math.max(1, container.clientWidth);
+			const h = Math.max(1, container.clientHeight);
+			if (w === view.width && h === view.height) return;
+			view.width = w;
+			view.height = h;
 			renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 			renderer.setSize(view.width, view.height, false);
 			apply();

@@ -7,6 +7,7 @@ let isRegistered = false;
 export function registerGsap(): typeof gsap {
 	if (typeof window !== 'undefined' && !isRegistered) {
 		gsap.registerPlugin(ScrollTrigger);
+		gsap.config({ autoSleep: 30 });
 		isRegistered = true;
 	}
 	return gsap;

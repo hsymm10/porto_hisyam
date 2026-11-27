@@ -1,28 +1,27 @@
 <script lang="ts">
 	import lanyardBack from '#lib/assets/lanyard-back.svg';
 	import lanyardFront from '#lib/assets/lanyard-front.svg';
-	import logoHisyam from '#lib/assets/logo_hisyam.png';
-	import sertif1 from '#lib/assets/sertifikat/sertif-1.png';
-	import sertif2 from '#lib/assets/sertifikat/sertif-2.png';
-	import sertif3 from '#lib/assets/sertifikat/sertif-3.png.png';
-	import sertif4 from '#lib/assets/sertifikat/sertif-4.png';
-	import sertif5 from '#lib/assets/sertifikat/sertif-5.png';
-	import imgBimbelGsc from '#lib/assets/tampilan_web/ Website Company Profile GSC.png';
-	import imgBukuTamu from '#lib/assets/tampilan_web/buku tamu.png';
-	import imgEPresensi from '#lib/assets/tampilan_web/E-Presensi Sekolah.png';
-	import imgKasirCostom from '#lib/assets/tampilan_web/Kasir_costom.png';
-	import imgKeuangan from '#lib/assets/tampilan_web/keuangan.png';
-	import imgPlatformGame from '#lib/assets/tampilan_web/Platform Game Berbasis Web.png';
-	import imgPutraSundaJaya from '#lib/assets/tampilan_web/Putra Sunda Jaya.png';
-	import imgShortlinkLinkKu from '#lib/assets/tampilan_web/Shortlink LinkKu.png';
-	import imgUndanganOrganisasi from '#lib/assets/tampilan_web/Undangan_organisasi.png';
-	import img93Printing from '#lib/assets/tampilan_web/Website 93 Printing.png';
-	import imgIndahBakery from '#lib/assets/tampilan_web/Website Indah Bakery.png';
-	import imgKedaiMieMamaw from '#lib/assets/tampilan_web/Website Kedai Mie Mamaw.png';
-	import imgUicPress from '#lib/assets/tampilan_web/Website UIC Press Universitas Ibnu Chaldun.png';
+	import logoHisyam from '#lib/assets/logo_hisyam.webp';
+	import sertif1 from '#lib/assets/sertifikat/sertif-1.webp';
+	import sertif2 from '#lib/assets/sertifikat/sertif-2.webp';
+	import sertif3 from '#lib/assets/sertifikat/sertif-3.webp';
+	import sertif4 from '#lib/assets/sertifikat/sertif-4.webp';
+	import sertif5 from '#lib/assets/sertifikat/sertif-5.webp';
+	import imgBimbelGsc from '#lib/assets/tampilan_web/ Website Company Profile GSC.webp';
+	import imgBukuTamu from '#lib/assets/tampilan_web/buku tamu.webp';
+	import imgEPresensi from '#lib/assets/tampilan_web/E-Presensi Sekolah.webp';
+	import imgKasirCostom from '#lib/assets/tampilan_web/Kasir_costom.webp';
+	import imgKeuangan from '#lib/assets/tampilan_web/keuangan.webp';
+	import imgPlatformGame from '#lib/assets/tampilan_web/Platform Game Berbasis Web.webp';
+	import imgPutraSundaJaya from '#lib/assets/tampilan_web/Putra Sunda Jaya.webp';
+	import imgShortlinkLinkKu from '#lib/assets/tampilan_web/Shortlink LinkKu.webp';
+	import imgUndanganOrganisasi from '#lib/assets/tampilan_web/Undangan_organisasi.webp';
+	import img93Printing from '#lib/assets/tampilan_web/Website 93 Printing.webp';
+	import imgIndahBakery from '#lib/assets/tampilan_web/Website Indah Bakery.webp';
+	import imgKedaiMieMamaw from '#lib/assets/tampilan_web/Website Kedai Mie Mamaw.webp';
+	import imgUicPress from '#lib/assets/tampilan_web/Website UIC Press Universitas Ibnu Chaldun.webp';
 	import CraftStory from '#lib/components/CraftStory.svelte';
 	import HisyamAI from '#lib/components/HisyamAI.svelte';
-	import Lanyard from '#lib/components/Lanyard.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -97,6 +96,7 @@
 	}
 
 	let isLanyardReady = $state(false);
+	let LanyardComponent = $state<any>(null);
 	let isLoaderComplete = $state(false);
 	let isLoaderHidden = $state(false);
 	let loadingProgress = $state(20);
@@ -122,12 +122,30 @@
 			setTimeout(() => {
 				isLoaderHidden = true;
 				heroEntranceTimeline?.play();
-			}, 480);
-		}, 320);
+			}, 240);
+		}, 150);
 	}
 
 	onMount(() => {
 		loadingProgress = 32;
+
+		const loadLanyard = async () => {
+			try {
+				const mod = await import('#lib/components/Lanyard.svelte');
+				LanyardComponent = mod.default;
+			} catch (err) {
+				console.error('Failed to load Lanyard:', err);
+				handleLanyardLoaded();
+			}
+		};
+
+		if (typeof window !== 'undefined') {
+			if ('requestIdleCallback' in window) {
+				(window as any).requestIdleCallback(loadLanyard, { timeout: 1000 });
+			} else {
+				setTimeout(loadLanyard, 100);
+			}
+		}
 
 		document.fonts?.ready?.then(() => {
 			if (loadingProgress < 50) loadingProgress = 50;
@@ -144,6 +162,8 @@
 		const progressInterval = setInterval(() => {
 			if (loadingProgress < 88 && !isLanyardReady) {
 				loadingProgress += 3;
+			} else if (isLanyardReady) {
+				clearInterval(progressInterval);
 			}
 		}, 140);
 
@@ -152,7 +172,7 @@
 			if (!isLanyardReady) {
 				handleLanyardLoaded();
 			}
-		}, 3800);
+		}, 1200);
 
 		return () => {
 			clearInterval(progressInterval);
@@ -167,67 +187,32 @@
 			const lenis = getLenisInstance();
 			lenis?.stop();
 
-			const origDocOverflow = document.documentElement.style.overflow;
-			const origDocHeight = document.documentElement.style.height;
-			const origDocOverscroll = document.documentElement.style.overscrollBehavior;
-			const origBodyOverflow = document.body.style.overflow;
-			const origBodyHeight = document.body.style.height;
-			const origBodyOverscroll = document.body.style.overscrollBehavior;
-
 			document.documentElement.style.overflow = 'hidden';
-			document.documentElement.style.height = '100%';
-			document.documentElement.style.overscrollBehavior = 'none';
 			document.body.style.overflow = 'hidden';
-			document.body.style.height = '100%';
-			document.body.style.overscrollBehavior = 'none';
-
-			const preventDefault = (e: Event) => {
-				e.preventDefault();
-			};
-
-			const preventKeyScroll = (e: KeyboardEvent) => {
-				if (
-					e.key === 'ArrowUp' ||
-					e.key === 'ArrowDown' ||
-					e.key === 'PageUp' ||
-					e.key === 'PageDown' ||
-					e.key === 'Home' ||
-					e.key === 'End' ||
-					e.key === ' ' ||
-					e.code === 'Space'
-				) {
-					e.preventDefault();
-				}
-			};
-
-			window.addEventListener('wheel', preventDefault, { passive: false });
-			window.addEventListener('touchmove', preventDefault, { passive: false });
-			window.addEventListener('keydown', preventKeyScroll, { passive: false });
-
-			// Polling ensures Lenis stays stopped even if Lenis instance initializes right after
-			const lenisCheckInterval = setInterval(() => {
-				if (!isLoaderHidden) {
-					getLenisInstance()?.stop();
-				}
-			}, 100);
 
 			return () => {
-				clearInterval(lenisCheckInterval);
-				window.removeEventListener('wheel', preventDefault);
-				window.removeEventListener('touchmove', preventDefault);
-				window.removeEventListener('keydown', preventKeyScroll);
+				document.documentElement.style.removeProperty('overflow');
+				document.documentElement.style.removeProperty('height');
+				document.documentElement.style.removeProperty('overscroll-behavior');
+				document.body.style.removeProperty('overflow');
+				document.body.style.removeProperty('height');
+				document.body.style.removeProperty('overscroll-behavior');
 
-				document.documentElement.style.overflow = origDocOverflow;
-				document.documentElement.style.height = origDocHeight;
-				document.documentElement.style.overscrollBehavior = origDocOverscroll;
-				document.body.style.overflow = origBodyOverflow;
-				document.body.style.height = origBodyHeight;
-				document.body.style.overscrollBehavior = origBodyOverscroll;
-
-				getLenisInstance()?.start();
+				const l = getLenisInstance();
+				l?.start();
+				ScrollTrigger.refresh();
 			};
 		} else {
-			getLenisInstance()?.start();
+			document.documentElement.style.removeProperty('overflow');
+			document.documentElement.style.removeProperty('height');
+			document.documentElement.style.removeProperty('overscroll-behavior');
+			document.body.style.removeProperty('overflow');
+			document.body.style.removeProperty('height');
+			document.body.style.removeProperty('overscroll-behavior');
+
+			const l = getLenisInstance();
+			l?.start();
+			ScrollTrigger.refresh();
 		}
 	});
 
@@ -594,9 +579,14 @@
 		filename: string,
 		lang: 'id' | 'en'
 	): { title: string; caption: string } {
-		const meta = activityTranslations[filename]?.[lang];
+		const baseName = filename.replace(/\.[^.]+$/, '');
+		const meta =
+			activityTranslations[filename]?.[lang] ??
+			activityTranslations[`${baseName}.jpeg`]?.[lang] ??
+			activityTranslations[`${baseName}.png`]?.[lang] ??
+			activityTranslations[`${baseName}.jpg`]?.[lang];
 		if (meta) return meta;
-		const clean = filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+		const clean = baseName.replace(/[_-]+/g, ' ');
 		const title = clean.charAt(0).toUpperCase() + clean.slice(1);
 		return {
 			title,
@@ -608,11 +598,20 @@
 	}
 
 	const polaroidSlides = $derived<Slide[]>(
-		Object.entries(activityPhotoModules)
-			.sort(([a], [b]) => a.localeCompare(b))
-			.map(([path, src], index) => {
+		Object.entries(
+			Object.entries(activityPhotoModules).reduce<Record<string, string>>((acc, [path, src]) => {
 				const filename = path.split('/').pop() ?? '';
-				const { title, caption } = filenameToSlideText(filename, $currentLang);
+				const base = filename.replace(/\.[^.]+$/, '');
+				const isWebp = path.endsWith('.webp');
+				if (!acc[base] || isWebp) {
+					acc[base] = src;
+				}
+				return acc;
+			}, {})
+		)
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([base, src], index) => {
+				const { title, caption } = filenameToSlideText(base, $currentLang);
 				return {
 					image: src,
 					title,
@@ -976,17 +975,7 @@
 					'-=0.45'
 				);
 
-			// Idle subtle float on inner sticker visuals
-			root.querySelectorAll<HTMLElement>('[data-hero-sticker-inner]').forEach((el, idx) => {
-				gsap.to(el, {
-					y: -6,
-					duration: 2.1 + idx * 0.28,
-					repeat: -1,
-					yoyo: true,
-					ease: 'sine.inOut',
-					delay: idx * 0.25
-				});
-			});
+			// Idle subtle float on inner sticker visuals handled via GPU-accelerated CSS keyframes
 
 			// Hero scroll-out parallax depth
 			root.querySelectorAll<HTMLElement>('[data-hero-sticker]').forEach((el) => {
@@ -1347,7 +1336,8 @@
 				{#each NAV_LINKS as item (item.id)}
 					<a
 						href={`#${item.id}`}
-						class="whitespace-nowrap underline-offset-4 transition-colors hover:underline {activeSection === item.id
+						class="whitespace-nowrap underline-offset-4 transition-colors hover:underline {activeSection ===
+						item.id
 							? 'text-[var(--retro-green-text)] underline decoration-[var(--retro-tangerine)] decoration-2'
 							: ''}"
 					>
@@ -1636,22 +1626,24 @@
 						class="relative h-[320px] w-full min-w-0 overflow-hidden border-2 border-border bg-secondary shadow-neo-lg sm:h-[420px] lg:h-[480px] print:h-auto print:bg-card print:p-6"
 					>
 						<div class="absolute inset-0 h-full w-full overflow-hidden print:hidden">
-							<Lanyard
-								frontImage={lanyardFront}
-								backImage={lanyardBack}
-								cardColor="#e9e8ca"
-								strapColor="#0f2116"
-								finish="glossy"
-								metal="gold"
-								cornerRadius={0.08}
-								size={0.56}
-								strapLength={0.38}
-								strapWidth={0.62}
-								breeze={0.45}
-								interactive={true}
-								intro={true}
-								onLoaded={handleLanyardLoaded}
-							/>
+							{#if LanyardComponent}
+								<LanyardComponent
+									frontImage={lanyardFront}
+									backImage={lanyardBack}
+									cardColor="#e9e8ca"
+									strapColor="#0f2116"
+									finish="glossy"
+									metal="gold"
+									cornerRadius={0.08}
+									size={0.56}
+									strapLength={0.38}
+									strapWidth={0.62}
+									breeze={0.45}
+									interactive={true}
+									intro={true}
+									onLoaded={handleLanyardLoaded}
+								/>
+							{/if}
 						</div>
 
 						<div class="hidden flex-col items-center justify-center text-center print:flex">
@@ -1887,6 +1879,8 @@
 												<img
 													src={currentProject.image}
 													alt={currentProject.title}
+													loading="lazy"
+													decoding="async"
 													class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
 												/>
 											</button>
@@ -2003,6 +1997,7 @@
 									src={cert.image}
 									alt={cert.title}
 									loading="lazy"
+									decoding="async"
 									class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
 								/>
 								<span
@@ -2079,7 +2074,7 @@
 
 										<ul class="space-y-3.5">
 											{#each group.items as item (item.title)}
-												<li class="border-l-2 border-border/30 pl-4 py-1">
+												<li class="border-l-2 border-border/30 py-1 pl-4">
 													<div
 														class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
 													>
@@ -2208,7 +2203,7 @@
 	<footer data-footer class="w-full bg-card pt-5 pb-4 sm:py-6">
 		<div
 			data-footer-inner
-			class="mx-auto flex w-full max-w-7xl flex-col items-center gap-3.5 px-4 text-center sm:flex-row sm:flex-wrap sm:justify-between sm:gap-4 sm:pl-6 sm:pr-48 sm:text-left md:pl-8 md:pr-52 lg:flex-nowrap"
+			class="mx-auto flex w-full max-w-7xl flex-col items-center gap-3.5 px-4 text-center sm:flex-row sm:flex-wrap sm:justify-between sm:gap-4 sm:px-6 sm:text-left md:px-8 lg:flex-nowrap"
 		>
 			<a
 				href="#top"
@@ -2226,8 +2221,10 @@
 			<p class="max-w-md shrink font-mono text-xs text-muted-foreground">
 				{t[$currentLang].footer.bio}
 			</p>
-			<div class="flex w-full items-center justify-between sm:w-auto sm:justify-center">
-				<div class="grid grid-cols-3 gap-2 sm:flex sm:shrink-0 sm:items-center sm:justify-center sm:gap-2">
+			<div class="flex w-full items-center justify-between sm:w-auto sm:justify-center sm:pr-40 min-[1400px]:pr-0">
+				<div
+					class="grid grid-cols-3 gap-2 sm:flex sm:shrink-0 sm:items-center sm:justify-center sm:gap-2"
+				>
 					<Button
 						href="mailto:hisyamsayyidalzam10@gmail.com"
 						variant="outline"
@@ -2372,7 +2369,7 @@
 			bind:this={certThumbnailsEl}
 			use:draggableScroll
 			data-lenis-prevent
-			class="flex cursor-grab select-none items-center gap-2 overflow-x-auto border-t-2 border-border bg-neo-surface-subtle px-3 py-2.5 active:cursor-grabbing sm:gap-2.5 sm:px-5 sm:py-3 [touch-action:pan-x] overscroll-x-contain [-webkit-overflow-scrolling:touch]"
+			class="flex cursor-grab [touch-action:pan-x] items-center gap-2 overflow-x-auto overscroll-x-contain border-t-2 border-border bg-neo-surface-subtle px-3 py-2.5 select-none [-webkit-overflow-scrolling:touch] active:cursor-grabbing sm:gap-2.5 sm:px-5 sm:py-3"
 		>
 			{#each certifications as cert, i (cert.id)}
 				<button
@@ -2386,6 +2383,13 @@
 						: 'border-border/50 opacity-75 hover:opacity-100'}"
 				>
 					<img src={cert.image} alt="" class="pointer-events-none h-full w-full object-cover" />
+					<img
+						src={cert.image}
+						alt=""
+						loading="lazy"
+						decoding="async"
+						class="pointer-events-none h-full w-full object-cover"
+					/>
 				</button>
 			{/each}
 		</div>
@@ -2465,7 +2469,7 @@
 				bind:this={galleryThumbnailsEl}
 				use:draggableScroll
 				data-lenis-prevent
-				class="flex cursor-grab select-none items-center gap-2 overflow-x-auto border-t-2 border-border bg-neo-surface-subtle px-3 py-2.5 active:cursor-grabbing sm:gap-2.5 sm:px-5 sm:py-3 [touch-action:pan-x] overscroll-x-contain [-webkit-overflow-scrolling:touch]"
+				class="flex cursor-grab [touch-action:pan-x] items-center gap-2 overflow-x-auto overscroll-x-contain border-t-2 border-border bg-neo-surface-subtle px-3 py-2.5 select-none [-webkit-overflow-scrolling:touch] active:cursor-grabbing sm:gap-2.5 sm:px-5 sm:py-3"
 			>
 				{#each polaroidSlides as slide, i (slide.image ?? i)}
 					<button
@@ -2479,6 +2483,13 @@
 							: 'border-border/50 opacity-75 hover:opacity-100'}"
 					>
 						<img src={slide.image} alt="" class="pointer-events-none h-full w-full object-cover" />
+						<img
+							src={slide.image}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							class="pointer-events-none h-full w-full object-cover"
+						/>
 					</button>
 				{/each}
 			</div>
@@ -2560,7 +2571,7 @@
 				bind:this={projectThumbnailsEl}
 				use:draggableScroll
 				data-lenis-prevent
-				class="flex cursor-grab select-none items-center gap-2 overflow-x-auto border-t-2 border-border bg-neo-surface-subtle px-3 py-2.5 active:cursor-grabbing sm:gap-2.5 sm:px-5 sm:py-3 [touch-action:pan-x] overscroll-x-contain [-webkit-overflow-scrolling:touch]"
+				class="flex cursor-grab [touch-action:pan-x] items-center gap-2 overflow-x-auto overscroll-x-contain border-t-2 border-border bg-neo-surface-subtle px-3 py-2.5 select-none [-webkit-overflow-scrolling:touch] active:cursor-grabbing sm:gap-2.5 sm:px-5 sm:py-3"
 			>
 				{#each projectsWithImages as proj, i (proj.id)}
 					<button
@@ -2574,6 +2585,13 @@
 							: 'border-border/50 opacity-75 hover:opacity-100'}"
 					>
 						<img src={proj.image} alt="" class="pointer-events-none h-full w-full object-cover" />
+						<img
+							src={proj.image}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							class="pointer-events-none h-full w-full object-cover"
+						/>
 					</button>
 				{/each}
 			</div>
@@ -2584,6 +2602,41 @@
 <HisyamAI />
 
 <style>
+	@keyframes hero-sticker-float {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-6px);
+		}
+	}
+
+	:global([data-hero-sticker-inner]) {
+		animation: hero-sticker-float 2.8s ease-in-out infinite;
+		will-change: transform;
+	}
+
+	:global([data-hero-sticker]:nth-child(1) [data-hero-sticker-inner]) {
+		animation-duration: 2.3s;
+		animation-delay: 0s;
+	}
+
+	:global([data-hero-sticker]:nth-child(2) [data-hero-sticker-inner]) {
+		animation-duration: 2.6s;
+		animation-delay: 0.25s;
+	}
+
+	:global([data-hero-sticker]:nth-child(3) [data-hero-sticker-inner]) {
+		animation-duration: 2.9s;
+		animation-delay: 0.5s;
+	}
+
+	:global([data-hero-sticker]:nth-child(4) [data-hero-sticker-inner]) {
+		animation-duration: 3.2s;
+		animation-delay: 0.75s;
+	}
+
 	dialog:modal {
 		overscroll-behavior: contain;
 	}
