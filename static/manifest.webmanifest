@@ -1,0 +1,35 @@
+{
+	"id": "/",
+	"name": "Hisyam Sayyid — Portfolio",
+	"short_name": "hszamm__",
+	"description": "Portofolio Full-Stack Developer, Robotics & IoT Engineer — Hisyam Sayyid Alzam (hszamm__).",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"orientation": "portrait-primary",
+	"background_color": "#e9e8ca",
+	"theme_color": "#0f2116",
+	"lang": "id",
+	"categories": ["portfolio", "technology", "developer"],
+	"icons": [
+		{
+			"src": "/icons/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/icons/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/icons/icon-maskable-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}
+

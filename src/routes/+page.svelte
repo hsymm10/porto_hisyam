@@ -566,7 +566,7 @@
 	);
 
 	const activityPhotoModules = import.meta.glob<string>(
-		'../lib/assets/Dokumentasi_Kegiatan/*.{jpeg,jpg,png,webp}',
+		'../lib/assets/Dokumentasi_Kegiatan/*.webp',
 		{
 			eager: true,
 			import: 'default'

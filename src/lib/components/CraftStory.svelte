@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { gsap, REDUCED_MOTION_QUERY, registerGsap, ScrollTrigger } from '#lib/gsap.js';
-	import { getLenisInstance } from '#lib/lenis.js';
 	import {
 		Check,
 		Code2,
@@ -122,21 +121,8 @@
 
 	function jumpToStory(i: number) {
 		active = i;
-		if (!st) return;
-		const N = PRINCIPLES.length;
-		const targetY = st.start + (st.end - st.start) * ((i + 0.5) / N);
-		const lenis = getLenisInstance();
-		if (lenis) {
-			lenis.scrollTo(targetY, {
-				duration: 1.1,
-				easing: (t: number) => 1 - Math.pow(1 - t, 3),
-				immediate: reducedMotion
-			});
-		} else {
-			window.scrollTo({
-				top: targetY,
-				behavior: reducedMotion ? 'auto' : 'smooth'
-			});
+		if (!st) {
+			scrollProgress = (i + 1) / PRINCIPLES.length;
 		}
 	}
 
@@ -227,6 +213,10 @@
 					Math.max(0, Math.floor(st.progress * PRINCIPLES.length))
 				);
 			}
+
+			return () => {
+				st = null;
+			};
 		});
 
 		mm.add(REDUCED_MOTION_QUERY, () => {
