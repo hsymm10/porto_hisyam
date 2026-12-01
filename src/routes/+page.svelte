@@ -2,24 +2,31 @@
 	import lanyardBack from '#lib/assets/lanyard-back.svg';
 	import lanyardFront from '#lib/assets/lanyard-front.svg';
 	import logoHisyam from '#lib/assets/logo_hisyam.webp';
-	import sertif1 from '#lib/assets/sertifikat/sertif-1.webp';
-	import sertif2 from '#lib/assets/sertifikat/sertif-2.webp';
-	import sertif3 from '#lib/assets/sertifikat/sertif-3.webp';
-	import sertif4 from '#lib/assets/sertifikat/sertif-4.webp';
-	import sertif5 from '#lib/assets/sertifikat/sertif-5.webp';
-	import imgBimbelGsc from '#lib/assets/tampilan_web/ Website Company Profile GSC.webp';
-	import imgBukuTamu from '#lib/assets/tampilan_web/buku tamu.webp';
-	import imgEPresensi from '#lib/assets/tampilan_web/E-Presensi Sekolah.webp';
-	import imgKasirCostom from '#lib/assets/tampilan_web/Kasir_costom.webp';
-	import imgKeuangan from '#lib/assets/tampilan_web/keuangan.webp';
-	import imgPlatformGame from '#lib/assets/tampilan_web/Platform Game Berbasis Web.webp';
-	import imgPutraSundaJaya from '#lib/assets/tampilan_web/Putra Sunda Jaya.webp';
-	import imgShortlinkLinkKu from '#lib/assets/tampilan_web/Shortlink LinkKu.webp';
-	import imgUndanganOrganisasi from '#lib/assets/tampilan_web/Undangan_organisasi.webp';
-	import img93Printing from '#lib/assets/tampilan_web/Website 93 Printing.webp';
-	import imgIndahBakery from '#lib/assets/tampilan_web/Website Indah Bakery.webp';
-	import imgKedaiMieMamaw from '#lib/assets/tampilan_web/Website Kedai Mie Mamaw.webp';
-	import imgUicPress from '#lib/assets/tampilan_web/Website UIC Press Universitas Ibnu Chaldun.webp';
+	import {
+		CLOUDINARY_ACTIVITIES,
+		CLOUDINARY_CERTIFICATES,
+		CLOUDINARY_PROJECTS
+	} from '#lib/assets/cloudinary.js';
+
+	const sertif1 = CLOUDINARY_CERTIFICATES['sertif-1'];
+	const sertif2 = CLOUDINARY_CERTIFICATES['sertif-2'];
+	const sertif3 = CLOUDINARY_CERTIFICATES['sertif-3'];
+	const sertif4 = CLOUDINARY_CERTIFICATES['sertif-4'];
+	const sertif5 = CLOUDINARY_CERTIFICATES['sertif-5'];
+
+	const imgBimbelGsc = CLOUDINARY_PROJECTS[' Website Company Profile GSC.webp'];
+	const imgBukuTamu = CLOUDINARY_PROJECTS['buku tamu.webp'];
+	const imgEPresensi = CLOUDINARY_PROJECTS['E-Presensi Sekolah.webp'];
+	const imgKasirCostom = CLOUDINARY_PROJECTS['Kasir_costom.webp'];
+	const imgKeuangan = CLOUDINARY_PROJECTS['keuangan.webp'];
+	const imgPlatformGame = CLOUDINARY_PROJECTS['Platform Game Berbasis Web.webp'];
+	const imgPutraSundaJaya = CLOUDINARY_PROJECTS['Putra Sunda Jaya.webp'];
+	const imgShortlinkLinkKu = CLOUDINARY_PROJECTS['Shortlink LinkKu.webp'];
+	const imgUndanganOrganisasi = CLOUDINARY_PROJECTS['Undangan_organisasi.webp'];
+	const img93Printing = CLOUDINARY_PROJECTS['Website 93 Printing.webp'];
+	const imgIndahBakery = CLOUDINARY_PROJECTS['Website Indah Bakery.webp'];
+	const imgKedaiMieMamaw = CLOUDINARY_PROJECTS['Website Kedai Mie Mamaw.webp'];
+	const imgUicPress = CLOUDINARY_PROJECTS['Website UIC Press Universitas Ibnu Chaldun.webp'];
 	import CraftStory from '#lib/components/CraftStory.svelte';
 	import HisyamAI from '#lib/components/HisyamAI.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -565,14 +572,6 @@
 			: '#contact'
 	);
 
-	const activityPhotoModules = import.meta.glob<string>(
-		'../lib/assets/Dokumentasi_Kegiatan/*.webp',
-		{
-			eager: true,
-			import: 'default'
-		}
-	);
-
 	const PALETTES: NonNullable<Slide['palette']>[] = ['dawn', 'alpine', 'dusk', 'mist'];
 
 	function filenameToSlideText(
@@ -598,17 +597,7 @@
 	}
 
 	const polaroidSlides = $derived<Slide[]>(
-		Object.entries(
-			Object.entries(activityPhotoModules).reduce<Record<string, string>>((acc, [path, src]) => {
-				const filename = path.split('/').pop() ?? '';
-				const base = filename.replace(/\.[^.]+$/, '');
-				const isWebp = path.endsWith('.webp');
-				if (!acc[base] || isWebp) {
-					acc[base] = src;
-				}
-				return acc;
-			}, {})
-		)
+		Object.entries(CLOUDINARY_ACTIVITIES)
 			.sort(([a], [b]) => a.localeCompare(b))
 			.map(([base, src], index) => {
 				const { title, caption } = filenameToSlideText(base, $currentLang);

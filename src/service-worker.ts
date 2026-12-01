@@ -76,6 +76,28 @@ sw.addEventListener('fetch', (event) => {
 	if (request.method !== 'GET') return;
 
 	const url = new URL(request.url);
+
+	// Runtime cache (StaleWhileRevalidate) for portfolio Cloudinary CDN images
+	if (url.origin === 'https://res.cloudinary.com' && url.pathname.startsWith('/np4d7j80/')) {
+		event.respondWith(
+			(async () => {
+				const cache = await caches.open(RUNTIME_CACHE);
+				const cached = await cache.match(request);
+				const networkPromise = fetch(request)
+					.then((response) => {
+						if (response.ok || response.type === 'opaque') {
+							cache.put(request, response.clone());
+						}
+						return response;
+					})
+					.catch(() => cached);
+
+				return cached || (await networkPromise) || Response.error();
+			})()
+		);
+		return;
+	}
+
 	if (url.origin !== sw.location.origin) return;
 
 	// Never cache dynamic AI chat API or sub-app demo routes

@@ -606,7 +606,7 @@ ul {
     position: relative;
     padding: 120px 0;
     background: #1a2a40; /* Dark backup color */
-    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('asset/bahan/93_printing_hero_v2.png');
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('asset/bahan/93_printing_hero_v2.webp');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;

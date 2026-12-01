@@ -15,7 +15,7 @@ $assetPrefix = $base ? $base . '/' : '';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Photobooth Neubrutalism</title>
-    <link rel="shortcut icon" href="<?= $assetPrefix ?>assets/images/icons/favicon.png" type="image/x-icon" />
+    <link rel="shortcut icon" href="<?= $assetPrefix ?>assets/images/icons/favicon.webp" type="image/x-icon" />
     <link rel="stylesheet" href="<?= $assetPrefix ?>assets/css/app.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
@@ -24,17 +24,17 @@ $assetPrefix = $base ? $base . '/' : '';
     <section id="landing-page" class="view active">
         <div class="hero-scene">
             <div class="floating-card card-left">
-                <img src="<?= $assetPrefix ?>assets/images/icons/frames/1.png" alt="Frame sample" />
+                <img src="<?= $assetPrefix ?>assets/images/icons/frames/1.webp" alt="Frame sample" />
             </div>
             <div class="floating-card card-right">
-                <img src="<?= $assetPrefix ?>assets/images/icons/frames/2.png" alt="Frame sample" />
+                <img src="<?= $assetPrefix ?>assets/images/icons/frames/2.webp" alt="Frame sample" />
             </div>
             <div class="floating-card card-bottom-left">
-                <img src="<?= $assetPrefix ?>assets/images/icons/frames/3.png" alt="Frame sample" />
+                <img src="<?= $assetPrefix ?>assets/images/icons/frames/3.webp" alt="Frame sample" />
             </div>
 
             <div class="hero-card">
-                <img class="brand-icon" src="<?= $assetPrefix ?>assets/images/icons/no-bg-icon.png" alt="Photobooth icon" />
+                <img class="brand-icon" src="<?= $assetPrefix ?>assets/images/icons/no-bg-icon.webp" alt="Photobooth icon" />
                 <h1>
                     Editor Foto AI<br />
                     <span>Gratis untuk</span><br />

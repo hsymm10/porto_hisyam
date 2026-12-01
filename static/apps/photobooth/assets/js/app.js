@@ -32,7 +32,7 @@ const assetBase = _cssHref.replace(/assets\/css\/app\.css.*$/, "");
 
 /* ---------- Frame Options (21 frames) ---------- */
 const frameOptions = Array.from({ length: 21 }, (_, i) =>
-  `${assetBase}assets/images/icons/frames/${i + 1}.png`
+  `${assetBase}assets/images/icons/frames/${i + 1}.webp`
 );
 
 /* ---------- Session State ---------- */

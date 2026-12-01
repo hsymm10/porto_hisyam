@@ -15,7 +15,7 @@ $assetPrefix = $base ? $base . '/' : '';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Photobooth Gallery</title>
-    <link rel="shortcut icon" href="<?= $assetPrefix ?>assets/images/icons/favicon.png" type="image/x-icon" />
+    <link rel="shortcut icon" href="<?= $assetPrefix ?>assets/images/icons/favicon.webp" type="image/x-icon" />
     <link rel="stylesheet" href="<?= $assetPrefix ?>assets/css/app.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>

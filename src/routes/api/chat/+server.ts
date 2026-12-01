@@ -48,7 +48,12 @@ function checkRateLimit(ip: string): { limited: boolean; reason?: 'spam' | 'quot
 
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	try {
-		const clientIp = getClientAddress ? getClientAddress() : 'unknown';
+		let clientIp = 'unknown';
+		try {
+			clientIp = getClientAddress ? getClientAddress() : 'unknown';
+		} catch {
+			// Fallback if client address is unavailable in the current adapter/runtime
+		}
 
 		const body = (await request.json().catch(() => null)) as {
 			messages?: IncomingMessage[];
@@ -95,7 +100,9 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY.trim() === '') {
 			try {
 				process.loadEnvFile?.('.env');
-			} catch {}
+			} catch {
+				// Ignore missing .env when environment variables are injected by the runtime
+			}
 		}
 
 		const apiKey = process.env.GEMINI_API_KEY;
